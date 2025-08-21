@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seating Plan App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .primary-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .layout-tools {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .file-operations {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .size-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .size-controls input {
+            width: 60px;
+            padding: 4px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .size-controls label {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-secondary:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .undo-redo-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .zoom-controls span {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .save-load-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .display-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #374151;
+            user-select: none;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .toggle-text {
+            font-weight: 500;
+        }
+
+        .baby-marker {
+            font-size: 12px;
+            text-align: center;
+            margin: 2px 0;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                transform: none !important;
+            }
+            
+            .controls, .guest-list {
+                display: none !important;
+            }
+        }
+
+        .file-input {
+            border: 1px solid #d1d5db;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .file-upload-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #374151;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .file-upload-label:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+        }
+
+        .file-upload-icon {
+            font-size: 16px;
+        }
+
+        .file-upload-text {
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            height: 600px;
+        }
+
+        .guest-list {
+            width: 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .guest-list h2 {
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .guest-item {
+            margin-bottom: 8px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: white;
+            cursor: move;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .guest-item:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .guest-name {
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .guest-nickname {
+            font-weight: 500;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .guest-food {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .guest-baby {
+            font-size: 11px;
+            color: #f59e0b;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .guest-controls {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .guest-control-btn {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+
+        .guest-control-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .edit-guest-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .delete-guest-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            min-width: 400px;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 4px;
+        }
+
+        .modal-close:hover {
+            color: #374151;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-checkbox input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-cancel {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+        }
+
+        .btn-save {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-save:hover {
+            background: #2563eb;
+        }
+
+        .seating-area {
+            flex: 1;
+            background: #f9fafb;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            position: relative;
+            overflow: auto;
+            min-height: 600px;
+        }
+
+        .seating-area-content {
+            position: relative;
+            min-width: 100%;
+            min-height: 100%;
+            transform-origin: top left;
+        }
+
+        .table {
+            position: absolute;
+            border: 2px solid #374151;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: move;
+        }
+
+        .table.round {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+        }
+
+        .table.rectangular {
+            border-radius: 8px;
+        }
+
+        .table-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .seat {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 1px solid #d1d5db;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+            background: #f9fafb;
+            border-radius: 4px;
+            transform: translate(-50%, -50%);
+            padding: 2px;
+            box-sizing: border-box;
+        }
+
+        .seat.occupied {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .seat.empty {
+            color: #9ca3af;
+        }
+
+        .seat-fullname {
+            font-weight: bold;
+            font-size: 9px;
+            line-height: 1.2;
+            color: #1f2937;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        .seat-nickname {
+            font-weight: 500;
+            font-size: 9px;
+            line-height: 1;
+            color: #1f2937;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .seat-food {
+            font-size: 8px;
+            color: #f97316;
+            line-height: 1;
+            font-weight: 500;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+            cursor: grabbing;
+        }
+
+        .drop-zone {
+            border: 2px dashed #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .table-name {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 14px;
+            color: #374151;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .table-controls {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            display: flex;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .table-control-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .delete-table-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .delete-table-btn:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .edit-table-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .edit-table-btn:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+        }
+
+
+
+        .seat.occupied {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            cursor: grab;
+        }
+
+        .seat.occupied:hover {
+            background: #bfdbfe;
+            border-color: #2563eb;
+            cursor: grabbing;
+        }
+
+        .guest-list {
+            width: 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: all 0.2s;
+        }
+
+        .guest-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .guest-list-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .file-upload-label-small {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: #f8fafc;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #374151;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .file-upload-label-small:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .guest-list.drop-zone {
+            border: 2px dashed #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <!-- Primary Actions (Left) -->
+            <div class="primary-actions">
+                <button class="btn" onclick="addTable()">Add Table</button>
+            </div>
+            
+            <!-- Layout Tools (Center) -->
+            <div class="layout-tools">
+                <button class="btn btn-secondary" onclick="distributeHorizontally()">Distribute Horizontally</button>
+                <button class="btn btn-secondary" onclick="distributeVertically()">Distribute Vertically</button>
+            </div>
+            
+            <!-- View Controls (Center-Right) -->
+            <div class="view-controls">
+                <div class="zoom-controls">
+                    <button class="btn btn-secondary" onclick="zoomOut()">−</button>
+                    <span id="zoomLevel">100%</span>
+                    <button class="btn btn-secondary" onclick="zoomIn()">+</button>
+                    <button class="btn btn-secondary" onclick="resetZoom()">Reset</button>
+                </div>
+                
+                <div class="size-controls">
+                    <label>Width:</label>
+                    <input type="number" id="areaWidth" value="800" min="400" step="50">
+                    <label>Height:</label>
+                    <input type="number" id="areaHeight" value="600" min="400" step="50">
+                    <button class="btn btn-secondary" onclick="applySize()">Apply</button>
+                </div>
+            </div>
+            
+            <!-- Display Settings (Right) -->
+            <div class="display-controls">
+                <label class="toggle-label">
+                    <input type="checkbox" id="showFullName" checked onchange="updateDisplaySettings()">
+                    <span class="toggle-text">Full Name</span>
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showNickname" checked onchange="updateDisplaySettings()">
+                    <span class="toggle-text">Nickname</span>
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showFood" checked onchange="updateDisplaySettings()">
+                    <span class="toggle-text">Food</span>
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showBaby" checked onchange="updateDisplaySettings()">
+                    <span class="toggle-text">Baby</span>
+                </label>
+            </div>
+            
+            <!-- File Operations (Right) -->
+            <div class="file-operations">
+                <div class="undo-redo-controls">
+                    <button class="btn btn-secondary" onclick="undo()" id="undoBtn" disabled>← Undo</button>
+                    <button class="btn btn-secondary" onclick="redo()" id="redoBtn" disabled>Redo →</button>
+                </div>
+                
+                <div class="save-load-controls">
+                    <button class="btn btn-secondary" onclick="saveProject()">💾 Save</button>
+                    <input type="file" id="loadFile" accept=".json" style="display: none;" onchange="loadProject(event)">
+                    <button class="btn btn-secondary" onclick="document.getElementById('loadFile').click()">📂 Load</button>
+                    <button class="btn btn-secondary" onclick="generatePNG()">📷 Export PNG</button>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="main-content">
+            <div class="guest-list" 
+                 ondrop="handleDropToGuestList(event)" 
+                 ondragover="allowDrop(event)"
+                 ondragenter="highlightDropZone(event)"
+                 ondragleave="unhighlightDropZone(event)">
+                <div class="guest-list-header">
+                    <h2>Guest List</h2>
+                    <div class="guest-list-controls">
+                        <div class="file-upload-section">
+                            <label for="csvFile" class="file-upload-label-small">
+                                <span class="file-upload-icon">📄</span>
+                                <span class="file-upload-text">Import CSV</span>
+                            </label>
+                            <input type="file" id="csvFile" class="file-input" accept=".csv" onchange="handleCSVUpload(event)" style="display: none;">
+                        </div>
+                        <button class="btn btn-small" onclick="addGuest()">+ Add Guest</button>
+                    </div>
+                </div>
+                <div id="guestList"></div>
+            </div>
+
+            <div class="seating-area" id="seatingArea">
+                <div class="seating-area-content" id="seatingAreaContent">
+                    <!-- Tables will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tables = [];
+        let guests = [];
+        let draggedGuest = null;
+        let draggedTable = null;
+        let isDraggingTable = false;
+        let seatingAreaWidth = 800;
+        let seatingAreaHeight = 600;
+        
+        // Undo/Redo functionality
+        let history = [];
+        let currentIndex = -1;
+        const maxHistory = 50; // Maximum number of states to remember
+        
+        // Zoom functionality
+        let currentZoom = 1.0;
+        const minZoom = 0.3;
+        const maxZoom = 3.0;
+        const zoomStep = 0.1;
+        
+        // Display settings
+        let displaySettings = {
+            showFullName: true,
+            showNickname: true,
+            showFood: true,
+            showBaby: true
+        };
+
+        // Function to reset all drag states
+        function resetDragStates() {
+            draggedGuest = null;
+            isDraggingTable = false;
+            draggedTable = null;
+            
+            // Remove dragging class from all elements
+            document.querySelectorAll('.dragging').forEach(el => {
+                el.classList.remove('dragging');
+            });
+            
+            // Reset table opacity and cursor
+            document.querySelectorAll('.table').forEach(table => {
+                table.style.opacity = '';
+                table.style.cursor = '';
+            });
+            
+            // Remove drop indicator
+            const dropIndicator = document.getElementById('dropIndicator');
+            if (dropIndicator) {
+                dropIndicator.remove();
+            }
+        }
+
+        function addTable() {
+            showTableModal();
+        }
+
+        function showTableModal(table = null) {
+            const isEditing = table !== null;
+            const modalHtml = `
+                <div class="modal-overlay" id="tableModal">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <div class="modal-title">${isEditing ? 'Edit Table' : 'Add New Table'}</div>
+                            <button class="modal-close" onclick="closeTableModal()">×</button>
+                        </div>
+                        <form id="tableForm">
+                            <div class="form-group">
+                                <label class="form-label">Table Name *</label>
+                                <input type="text" class="form-input" id="tableName" value="${table ? table.name : ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Shape</label>
+                                <select class="form-input" id="tableShape">
+                                    <option value="round" ${table && table.shape === 'round' ? 'selected' : ''}>Round</option>
+                                    <option value="rectangular" ${table && table.shape === 'rectangular' ? 'selected' : ''}>Rectangular</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Number of Seats *</label>
+                                <input type="number" class="form-input" id="tableSeats" value="${table ? table.seats : '4'}" min="1" max="20" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Width (for rectangular tables)</label>
+                                <input type="number" class="form-input" id="tableWidth" value="${table ? (table.width || 200) : '200'}" min="100" max="400">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Height (for rectangular tables)</label>
+                                <input type="number" class="form-input" id="tableHeight" value="${table ? (table.height || 120) : '120'}" min="60" max="300">
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn-cancel" onclick="closeTableModal()">Cancel</button>
+                                <button type="submit" class="btn-save">${isEditing ? 'Update' : 'Add'} Table</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Focus on first input
+            document.getElementById('tableName').focus();
+            
+            // Handle form submission
+            document.getElementById('tableForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveTable(table);
+            });
+            
+            // Handle shape change to show/hide dimension inputs
+            document.getElementById('tableShape').addEventListener('change', function() {
+                const shape = this.value;
+                const widthGroup = document.getElementById('tableWidth').parentElement;
+                const heightGroup = document.getElementById('tableHeight').parentElement;
+                
+                if (shape === 'round') {
+                    widthGroup.style.display = 'none';
+                    heightGroup.style.display = 'none';
+                } else {
+                    widthGroup.style.display = 'block';
+                    heightGroup.style.display = 'block';
+                }
+            });
+            
+            // Trigger initial shape change
+            document.getElementById('tableShape').dispatchEvent(new Event('change'));
+            
+            // Close modal when clicking overlay
+            document.getElementById('tableModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeTableModal();
+                }
+            });
+        }
+
+        function closeTableModal() {
+            const modal = document.getElementById('tableModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function saveTable(existingTable = null) {
+            const tableName = document.getElementById('tableName').value.trim();
+            const tableShape = document.getElementById('tableShape').value;
+            const tableSeats = parseInt(document.getElementById('tableSeats').value);
+            const tableWidth = parseInt(document.getElementById('tableWidth').value) || 200;
+            const tableHeight = parseInt(document.getElementById('tableHeight').value) || 120;
+            
+            if (!tableName) {
+                alert("Table name is required!");
+                return;
+            }
+            
+            if (tableSeats < 1 || tableSeats > 20) {
+                alert("Number of seats must be between 1 and 20!");
+                return;
+            }
+            
+            if (existingTable) {
+                // Update existing table
+                existingTable.name = tableName;
+                existingTable.shape = tableShape;
+                existingTable.seats = tableSeats;
+                existingTable.width = tableWidth;
+                existingTable.height = tableHeight;
+                
+                // Handle guest reassignment if seats were reduced
+                if (tableSeats < existingTable.guests.length) {
+                    const excessGuests = existingTable.guests.slice(tableSeats).filter(g => g !== null);
+                    guests = [...guests, ...excessGuests];
+                    existingTable.guests = existingTable.guests.slice(0, tableSeats);
+                    renderGuests();
+                } else if (tableSeats > existingTable.guests.length) {
+                    // Add empty seats if increased
+                    while (existingTable.guests.length < tableSeats) {
+                        existingTable.guests.push(null);
+                    }
+                }
+                
+                renderTables();
+            } else {
+                // Create new table
+                const newTable = {
+                    id: Date.now() + Math.random(),
+                    name: tableName,
+                    shape: tableShape,
+                    seats: tableSeats,
+                    width: tableWidth,
+                    height: tableHeight,
+                    x: 50,
+                    y: 50,
+                    guests: Array(tableSeats).fill(null)
+                };
+                
+                tables.push(newTable);
+                renderTables();
+            }
+            
+            saveState();
+            closeTableModal();
+        }
+
+        function deleteTable(tableId) {
+            // Move all guests back to the queue
+            const table = tables.find(t => t.id === tableId);
+            if (table) {
+                const occupiedGuests = table.guests.filter(g => g !== null);
+                guests = [...guests, ...occupiedGuests];
+                renderGuests();
+            }
+            
+            // Remove the table
+            tables = tables.filter(t => t.id !== tableId);
+            renderTables();
+            saveState();
+        }
+
+        function editTable(tableId) {
+            const table = tables.find(t => t.id === tableId);
+            if (!table) return;
+            
+            showTableModal(table);
+        }
+
+        function addGuest() {
+            showGuestModal();
+        }
+
+        function editGuest(guestId) {
+            const guest = guests.find(g => g.id === guestId);
+            if (!guest) return;
+            console.log('Editing guest:', guest);
+            showGuestModal(guest);
+        }
+
+        function showGuestModal(guest = null) {
+            const isEditing = guest !== null;
+            if (isEditing) {
+                console.log('Modal guest data:', guest);
+                console.log('Food value:', guest.food);
+            }
+            const modalHtml = `
+                <div class="modal-overlay" id="guestModal">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <div class="modal-title">${isEditing ? 'Edit Guest' : 'Add New Guest'}</div>
+                            <button class="modal-close" onclick="closeGuestModal()">×</button>
+                        </div>
+                        <form id="guestForm">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-input" id="fullName" value="${guest ? guest.fullName.replace(/"/g, '&quot;') : ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nickname</label>
+                                <input type="text" class="form-input" id="nickname" value="${guest ? guest.nickname.replace(/"/g, '&quot;') : ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Food Preferences</label>
+                                <input type="text" class="form-input" id="food" value="${guest ? guest.food.replace(/"/g, '&quot;') : ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-checkbox">
+                                    <input type="checkbox" id="isBaby" ${guest && guest.isBaby ? 'checked' : ''}>
+                                    <span>Is this guest a baby?</span>
+                                </label>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn-cancel" onclick="closeGuestModal()">Cancel</button>
+                                <button type="submit" class="btn-save">${isEditing ? 'Update' : 'Add'} Guest</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Focus on first input
+            document.getElementById('fullName').focus();
+            
+            // Handle form submission
+            document.getElementById('guestForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveGuest(guest);
+            });
+            
+            // Close modal when clicking overlay
+            document.getElementById('guestModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeGuestModal();
+                }
+            });
+        }
+
+        function closeGuestModal() {
+            const modal = document.getElementById('guestModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function saveGuest(existingGuest = null) {
+            const fullName = document.getElementById('fullName').value.trim();
+            const nickname = document.getElementById('nickname').value.trim();
+            const food = document.getElementById('food').value.trim();
+            const isBaby = document.getElementById('isBaby').checked;
+            
+            if (!fullName) {
+                alert("Full name is required!");
+                return;
+            }
+            
+            if (existingGuest) {
+                // Update existing guest
+                existingGuest.fullName = fullName;
+                existingGuest.nickname = nickname;
+                existingGuest.food = food;
+                existingGuest.isBaby = isBaby;
+                
+                renderGuests();
+                renderTables(); // Update tables in case this guest is seated
+            } else {
+                // Create new guest
+                const newGuest = {
+                    id: Date.now() + Math.random(),
+                    fullName: fullName,
+                    nickname: nickname,
+                    food: food,
+                    isBaby: isBaby
+                };
+                
+                guests.push(newGuest);
+                renderGuests();
+            }
+            
+            saveState();
+            closeGuestModal();
+        }
+
+        function deleteGuest(guestId) {
+            const guest = guests.find(g => g.id === guestId);
+            if (!guest) return;
+            
+            // Check if guest is seated at a table
+            const isSeated = tables.some(table => 
+                table.guests.some(g => g && g.id === guestId)
+            );
+            
+            if (isSeated) {
+                alert("Cannot delete a guest who is seated at a table. Please remove them from the table first.");
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete ${guest.fullName}?`)) {
+                guests = guests.filter(g => g.id !== guestId);
+                renderGuests();
+                saveState();
+            }
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split('\n');
+                
+                // Check if it's a 5-column format (Table name, Full name, Nickname, Food preferences, Baby)
+                const firstLine = lines[0].split(',');
+                if (firstLine.length >= 4) {
+                    // 4 or 5-column format - create tables and populate them
+                    const tableData = {};
+                    
+                    lines.slice(1).filter(line => line.trim()).forEach(line => {
+                        const columns = line.split(',').map(item => item.trim());
+                        const [tableName, fullName, nickname, food, baby] = columns;
+                        
+                        if (tableName && fullName) {
+                            if (!tableData[tableName]) {
+                                tableData[tableName] = {
+                                    name: tableName,
+                                    guests: []
+                                };
+                            }
+                            
+                            tableData[tableName].guests.push({
+                                id: Date.now() + Math.random(),
+                                fullName: fullName,
+                                nickname: nickname || '',
+                                food: food || '',
+                                isBaby: baby && baby.toLowerCase() === 'yes'
+                            });
+                        }
+                    });
+                    
+                    // Create tables and populate them
+                    Object.values(tableData).forEach(tableInfo => {
+                        const table = {
+                            id: Date.now() + Math.random(),
+                            name: tableInfo.name,
+                            shape: 'round', // Default to round for CSV imports
+                            seats: tableInfo.guests.length,
+                            width: 150,
+                            height: 150,
+                            x: 50 + Math.random() * 200,
+                            y: 50 + Math.random() * 200,
+                            guests: tableInfo.guests
+                        };
+                        tables.push(table);
+                    });
+                    
+                    renderTables();
+                    saveState();
+                } else {
+                    // Original 2-column format (name, food)
+                    guests = lines
+                        .filter(line => line.trim())
+                        .map(line => {
+                            const [name, food] = line.split(',');
+                            return {
+                                id: Date.now() + Math.random(),
+                                fullName: name.trim(),
+                                nickname: '',
+                                food: food ? food.trim() : '',
+                                isBaby: false
+                            };
+                        });
+                    renderGuests();
+                    saveState();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderGuests() {
+            const guestList = document.getElementById('guestList');
+            guestList.innerHTML = guests.map(guest => `
+                <div class="guest-item" 
+                     draggable="true" 
+                     ondragstart="startDragGuest(event, ${guest.id})"
+                     data-guest-id="${guest.id}">
+                    <div class="guest-controls">
+                        <button class="guest-control-btn edit-guest-btn" onclick="editGuest(${guest.id})" title="Edit guest">✏️</button>
+                        <button class="guest-control-btn delete-guest-btn" onclick="deleteGuest(${guest.id})" title="Delete guest">×</button>
+                    </div>
+                    <div class="guest-name">
+                        ${guest.fullName.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                        ${guest.isBaby ? '<span class="baby-marker">👶</span>' : ''}
+                    </div>
+                    ${guest.nickname ? `<div class="guest-nickname">${guest.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` : ''}
+                    <div class="guest-food">${guest.food.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                </div>
+            `).join('');
+        }
+
+        function startDragGuest(event, guestId) {
+            // Reset any existing drag state
+            resetDragStates();
+            
+            draggedGuest = guests.find(g => g.id === guestId);
+            if (draggedGuest) {
+                event.target.classList.add('dragging');
+                event.dataTransfer.setData('text/plain', 'guest');
+                event.dataTransfer.effectAllowed = 'move';
+            }
+        }
+
+        function startDragSeatedGuest(event, tableId, seatIndex) {
+            // Reset any existing drag state
+            resetDragStates();
+            
+            const tableIndex = tables.findIndex(t => t.id === tableId);
+            if (tableIndex !== -1) {
+                draggedGuest = tables[tableIndex].guests[seatIndex];
+                if (draggedGuest) {
+                    // Store the source information for the drag
+                    draggedGuest.sourceTableId = tableId;
+                    draggedGuest.sourceSeatIndex = seatIndex;
+                    event.target.classList.add('dragging');
+                    event.dataTransfer.setData('text/plain', 'seated-guest');
+                    event.dataTransfer.effectAllowed = 'move';
+                    
+                    // Prevent table dragging when dragging guests
+                    event.stopPropagation();
+                }
+            }
+        }
+
+        function renderTables() {
+            const seatingAreaContent = document.getElementById('seatingAreaContent');
+            console.log('Rendering tables:', tables.length, 'tables');
+            console.log('Display settings:', displaySettings);
+            seatingAreaContent.innerHTML = tables.map(table => {
+                // Set default shape if not specified (for backward compatibility)
+                const shape = table.shape || 'round';
+                const width = table.width || 150;
+                const height = table.height || 150;
+                
+                return `
+                    <div class="table ${shape}" 
+                         style="left: ${table.x}px; top: ${table.y}px; width: ${width}px; height: ${height}px;"
+                         ondragstart="startDragTable(event, ${table.id})"
+                         draggable="true"
+                         data-table-id="${table.id}">
+                        <div class="table-name">${table.name}</div>
+                        <div class="table-controls">
+                            <button class="table-control-btn edit-table-btn" onclick="editTable(${table.id})" title="Edit table">✏️</button>
+                            <button class="table-control-btn delete-table-btn" onclick="deleteTable(${table.id})" title="Delete table">×</button>
+                        </div>
+                        <div class="table-container">
+                            ${table.guests.map((guest, index) => {
+                                let x, y;
+                                
+                                if (shape === 'round') {
+                                    // Circular seating for round tables
+                                    const angle = (index * 360 / table.seats) * (Math.PI / 180);
+                                    const radius = Math.min(width, height) / 2 + 35; // Distance from center
+                                    x = width / 2 + radius * Math.cos(angle);
+                                    y = height / 2 + radius * Math.sin(angle);
+                                } else {
+                                    // Rectangular seating - seats around the perimeter
+                                    const seatsPerSide = Math.ceil(table.seats / 4);
+                                    const side = Math.floor(index / seatsPerSide);
+                                    const positionInSide = index % seatsPerSide;
+                                    
+                                    const topSeats = Math.min(seatsPerSide, Math.max(0, table.seats - 3 * seatsPerSide));
+                                    const bottomSeats = Math.min(seatsPerSide, Math.max(0, table.seats - topSeats - 2 * seatsPerSide));
+                                    const leftSeats = Math.min(seatsPerSide, Math.max(0, table.seats - topSeats - bottomSeats - seatsPerSide));
+                                    const rightSeats = table.seats - topSeats - bottomSeats - leftSeats;
+                                    
+                                    if (side === 0 && positionInSide < topSeats) {
+                                        // Top side
+                                        x = (positionInSide + 1) * (width / (topSeats + 1));
+                                        y = -25;
+                                    } else if (side === 1 && positionInSide < rightSeats) {
+                                        // Right side
+                                        x = width + 25;
+                                        y = (positionInSide + 1) * (height / (rightSeats + 1));
+                                    } else if (side === 2 && positionInSide < bottomSeats) {
+                                        // Bottom side
+                                        x = (bottomSeats - positionInSide) * (width / (bottomSeats + 1));
+                                        y = height + 25;
+                                    } else if (side === 3 && positionInSide < leftSeats) {
+                                        // Left side
+                                        x = -25;
+                                        y = (leftSeats - positionInSide) * (height / (leftSeats + 1));
+                                    } else {
+                                        // Fallback positioning
+                                        x = width / 2;
+                                        y = height / 2;
+                                    }
+                                }
+                                
+                                return `
+                                    <div class="seat ${guest ? 'occupied' : 'empty'}"
+                                         style="left: ${x}px; top: ${y}px;"
+                                         ondrop="handleDrop(event, ${table.id}, ${index})"
+                                         ondragover="allowDrop(event)"
+                                         ondragenter="highlightDropZone(event)"
+                                         ondragleave="unhighlightDropZone(event)"
+                                         ${guest ? `ondragstart="startDragSeatedGuest(event, ${table.id}, ${index})" draggable="true"` : ''}>
+                                        ${guest ? `
+                                            ${displaySettings.showFullName ? `
+                                                <div class="seat-fullname">
+                                                    ${guest.fullName.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                                                </div>
+                                            ` : ''}
+                                            ${displaySettings.showBaby && guest.isBaby ? '<div class="baby-marker">👶</div>' : ''}
+                                            ${displaySettings.showNickname && guest.nickname ? `<div class="seat-nickname">${guest.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` : ''}
+                                            ${displaySettings.showFood ? `<div class="seat-food">${guest.food.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` : ''}
+                                        ` : 'Empty'}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startDragTable(event, tableId) {
+            // Don't start table dragging if we're dragging a guest
+            if (draggedGuest) return;
+            
+            // Reset any existing drag state
+            resetDragStates();
+            
+            isDraggingTable = true;
+            draggedTable = tableId;
+            event.target.style.opacity = '0.7';
+            event.target.style.cursor = 'grabbing';
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+        }
+
+        function highlightDropZone(event) {
+            if (isDraggingTable) return;
+            event.target.classList.add('drop-zone');
+        }
+
+        function unhighlightDropZone(event) {
+            event.target.classList.remove('drop-zone');
+        }
+
+        function handleDrop(event, tableId, seatIndex) {
+            event.preventDefault();
+            event.target.classList.remove('drop-zone');
+            
+            if (draggedGuest) {
+                // Find the table and update it
+                const tableIndex = tables.findIndex(t => t.id === tableId);
+                if (tableIndex !== -1) {
+                    // Check if the seat is already occupied
+                    const currentGuest = tables[tableIndex].guests[seatIndex];
+                    
+                    // Remove the dragged guest from its original position
+                    if (draggedGuest.sourceTableId && draggedGuest.sourceSeatIndex !== undefined) {
+                        const sourceTableIndex = tables.findIndex(t => t.id === draggedGuest.sourceTableId);
+                        if (sourceTableIndex !== -1) {
+                            tables[sourceTableIndex].guests[draggedGuest.sourceSeatIndex] = null;
+                        }
+                    }
+                    
+                    if (currentGuest) {
+                        // If seat is occupied, swap the guests
+                        // Put the current guest in the original position of the dragged guest
+                        if (draggedGuest.sourceTableId && draggedGuest.sourceSeatIndex !== undefined) {
+                            const sourceTableIndex = tables.findIndex(t => t.id === draggedGuest.sourceTableId);
+                            if (sourceTableIndex !== -1) {
+                                tables[sourceTableIndex].guests[draggedGuest.sourceSeatIndex] = currentGuest;
+                            }
+                        }
+                    }
+                    
+                    tables[tableIndex].guests[seatIndex] = draggedGuest;
+                    
+                    // Only remove from guests list if it came from there
+                    if (guests.find(g => g.id === draggedGuest.id)) {
+                        guests = guests.filter(g => g.id !== draggedGuest.id);
+                        renderGuests();
+                    }
+                    
+                    renderTables();
+                    saveState();
+                    draggedGuest = null;
+                }
+            }
+        }
+
+        function moveGuestBackToQueue(tableId, seatIndex) {
+            const tableIndex = tables.findIndex(t => t.id === tableId);
+            if (tableIndex !== -1) {
+                const guest = tables[tableIndex].guests[seatIndex];
+                if (guest) {
+                    guests.push(guest);
+                    tables[tableIndex].guests[seatIndex] = null;
+                    renderTables();
+                    renderGuests();
+                    saveState();
+                }
+            }
+        }
+
+        // Handle dropping back to guest list
+        function handleDropToGuestList(event) {
+            event.preventDefault();
+            if (draggedGuest) {
+                // Remove the dragged guest from its original position
+                if (draggedGuest.sourceTableId && draggedGuest.sourceSeatIndex !== undefined) {
+                    const sourceTableIndex = tables.findIndex(t => t.id === draggedGuest.sourceTableId);
+                    if (sourceTableIndex !== -1) {
+                        tables[sourceTableIndex].guests[draggedGuest.sourceSeatIndex] = null;
+                    }
+                }
+                
+                // Clean up the dragged guest object
+                const cleanGuest = {
+                    id: draggedGuest.id,
+                    fullName: draggedGuest.fullName,
+                    nickname: draggedGuest.nickname || '',
+                    food: draggedGuest.food,
+                    isBaby: draggedGuest.isBaby || false
+                };
+                
+                guests.push(cleanGuest);
+                renderGuests();
+                renderTables();
+                saveState();
+                draggedGuest = null;
+            }
+        }
+
+        // Handle table dragging
+        document.addEventListener('dragover', function(event) {
+            if (isDraggingTable && !draggedGuest) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                
+                // Show drop indicator
+                const seatingArea = document.getElementById('seatingArea');
+                const rect = seatingArea.getBoundingClientRect();
+                const scrollLeft = seatingArea.scrollLeft;
+                const scrollTop = seatingArea.scrollTop;
+                
+                // Get the table being dragged to determine its size
+                const draggedTableObj = tables.find(t => t.id === draggedTable);
+                const tableWidth = draggedTableObj ? (draggedTableObj.width || 150) : 150;
+                const tableHeight = draggedTableObj ? (draggedTableObj.height || 150) : 150;
+                const tableShape = draggedTableObj ? (draggedTableObj.shape || 'round') : 'round';
+                
+                // Calculate where the table would be dropped
+                const x = (event.clientX - rect.left + scrollLeft) / currentZoom - (tableWidth / 2);
+                const y = (event.clientY - rect.top + scrollTop) / currentZoom - (tableHeight / 2);
+                
+                // Update cursor position indicator
+                let dropIndicator = document.getElementById('dropIndicator');
+                if (!dropIndicator) {
+                    dropIndicator = document.createElement('div');
+                    dropIndicator.id = 'dropIndicator';
+                    dropIndicator.style.position = 'absolute';
+                    dropIndicator.style.border = '2px dashed #3b82f6';
+                    dropIndicator.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+                    dropIndicator.style.pointerEvents = 'none';
+                    dropIndicator.style.zIndex = '1000';
+                    dropIndicator.style.transform = `scale(${currentZoom})`;
+                    dropIndicator.style.transformOrigin = 'top left';
+                    document.getElementById('seatingAreaContent').appendChild(dropIndicator);
+                }
+                
+                // Update drop indicator properties based on table shape
+                dropIndicator.style.width = tableWidth + 'px';
+                dropIndicator.style.height = tableHeight + 'px';
+                dropIndicator.style.borderRadius = tableShape === 'round' ? '50%' : '8px';
+                
+                dropIndicator.style.left = Math.max(0, Math.min(x, seatingAreaWidth - tableWidth)) + 'px';
+                dropIndicator.style.top = Math.max(0, Math.min(y, seatingAreaHeight - tableHeight)) + 'px';
+            } else if (draggedGuest) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+            }
+        });
+
+        document.addEventListener('drop', function(event) {
+            if (isDraggingTable && draggedTable && !draggedGuest) {
+                event.preventDefault();
+                const tableElement = document.querySelector(`[data-table-id="${draggedTable}"]`);
+                if (tableElement) {
+                    const seatingArea = document.getElementById('seatingArea');
+                    const seatingAreaContent = document.getElementById('seatingAreaContent');
+                    const rect = seatingArea.getBoundingClientRect();
+                    const scrollLeft = seatingArea.scrollLeft;
+                    const scrollTop = seatingArea.scrollTop;
+                    
+                    // Get the table being dragged to determine its size
+                    const draggedTableObj = tables.find(t => t.id === draggedTable);
+                    const tableWidth = draggedTableObj ? (draggedTableObj.width || 150) : 150;
+                    const tableHeight = draggedTableObj ? (draggedTableObj.height || 150) : 150;
+                    
+                    // Account for zoom transformation
+                    const x = (event.clientX - rect.left + scrollLeft) / currentZoom - (tableWidth / 2); // Center the table
+                    const y = (event.clientY - rect.top + scrollTop) / currentZoom - (tableHeight / 2);
+                    
+                    const tableIndex = tables.findIndex(t => t.id === draggedTable);
+                    if (tableIndex !== -1) {
+                        // Keep tables within bounds
+                        tables[tableIndex].x = Math.max(0, Math.min(x, seatingAreaWidth - tableWidth));
+                        tables[tableIndex].y = Math.max(0, Math.min(y, seatingAreaHeight - tableHeight));
+                        renderTables();
+                        saveState();
+                    }
+                }
+                isDraggingTable = false;
+                draggedTable = null;
+                
+                // Remove drop indicator
+                const dropIndicator = document.getElementById('dropIndicator');
+                if (dropIndicator) {
+                    dropIndicator.remove();
+                }
+            }
+        });
+
+        // Handle drag end to clean up
+        document.addEventListener('dragend', function(event) {
+            // Reset dragged guest if drop wasn't successful
+            if (draggedGuest && (!event.dataTransfer.dropEffect || event.dataTransfer.dropEffect === 'none')) {
+                draggedGuest = null;
+            }
+            
+            // Reset table dragging state if drop wasn't successful
+            if (isDraggingTable && (!event.dataTransfer.dropEffect || event.dataTransfer.dropEffect === 'none')) {
+                isDraggingTable = false;
+                draggedTable = null;
+            }
+            
+            // Clean up visual states
+            document.querySelectorAll('.dragging').forEach(el => {
+                el.classList.remove('dragging');
+            });
+            
+            document.querySelectorAll('.table').forEach(table => {
+                table.style.opacity = '';
+                table.style.cursor = '';
+            });
+            
+            // Remove drop indicator
+            const dropIndicator = document.getElementById('dropIndicator');
+            if (dropIndicator) {
+                dropIndicator.remove();
+            }
+        });
+
+        // Keyboard shortcuts for zoom
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case '=':
+                    case '+':
+                        event.preventDefault();
+                        zoomIn();
+                        break;
+                    case '-':
+                        event.preventDefault();
+                        zoomOut();
+                        break;
+                    case '0':
+                        event.preventDefault();
+                        resetZoom();
+                        break;
+                }
+            }
+        });
+
+        // Mouse wheel zoom on seating area
+        document.getElementById('seatingArea').addEventListener('wheel', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                event.preventDefault();
+                if (event.deltaY < 0) {
+                    zoomIn();
+                } else {
+                    zoomOut();
+                }
+            }
+        });
+
+        // Reset drag states when clicking on empty areas
+        document.getElementById('seatingArea').addEventListener('click', function(event) {
+            // Only reset if clicking on the seating area itself, not on tables or seats
+            if (event.target === this || event.target.id === 'seatingAreaContent') {
+                resetDragStates();
+            }
+        });
+
+        function applySize() {
+            const width = parseInt(document.getElementById('areaWidth').value);
+            const height = parseInt(document.getElementById('areaHeight').value);
+            
+            if (width >= 400 && height >= 400) {
+                seatingAreaWidth = width;
+                seatingAreaHeight = height;
+                
+                const seatingAreaContent = document.getElementById('seatingAreaContent');
+                seatingAreaContent.style.width = width + 'px';
+                seatingAreaContent.style.height = height + 'px';
+                
+                // Ensure tables stay within bounds
+                tables.forEach(table => {
+                    if (table.x + 150 > width) table.x = width - 150;
+                    if (table.y + 150 > height) table.y = height - 150;
+                    if (table.x < 0) table.x = 0;
+                    if (table.y < 0) table.y = 0;
+                });
+                
+                renderTables();
+                saveState();
+            }
+        }
+
+        function distributeHorizontally() {
+            if (tables.length < 2) return;
+            
+            const sortedTables = [...tables].sort((a, b) => a.x - b.x);
+            const minX = sortedTables[0].x;
+            const maxX = sortedTables[sortedTables.length - 1].x;
+            const totalWidth = maxX - minX;
+            const spacing = totalWidth / (sortedTables.length - 1);
+            
+            sortedTables.forEach((table, index) => {
+                table.x = minX + (spacing * index);
+            });
+            
+            renderTables();
+            saveState();
+        }
+
+        function distributeVertically() {
+            if (tables.length < 2) return;
+            
+            const sortedTables = [...tables].sort((a, b) => a.y - b.y);
+            const minY = sortedTables[0].y;
+            const maxY = sortedTables[sortedTables.length - 1].y;
+            const totalHeight = maxY - minY;
+            const spacing = totalHeight / (sortedTables.length - 1);
+            
+            sortedTables.forEach((table, index) => {
+                table.y = minY + (spacing * index);
+            });
+            
+            renderTables();
+            saveState();
+        }
+
+        // Undo/Redo functions
+        function saveState() {
+            // Remove any states after current index (when doing a new action after undo)
+            history = history.slice(0, currentIndex + 1);
+            
+            // Create deep copy of current state
+            const state = {
+                tables: JSON.parse(JSON.stringify(tables)),
+                guests: JSON.parse(JSON.stringify(guests))
+            };
+            
+            history.push(state);
+            currentIndex++;
+            
+            // Limit history size
+            if (history.length > maxHistory) {
+                history.shift();
+                currentIndex--;
+            }
+            
+            updateUndoRedoButtons();
+        }
+
+        function undo() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadState(history[currentIndex]);
+                updateUndoRedoButtons();
+            }
+        }
+
+        function redo() {
+            if (currentIndex < history.length - 1) {
+                currentIndex++;
+                loadState(history[currentIndex]);
+                updateUndoRedoButtons();
+            }
+        }
+
+        function loadState(state) {
+            tables = JSON.parse(JSON.stringify(state.tables));
+            guests = JSON.parse(JSON.stringify(state.guests));
+            renderTables();
+            renderGuests();
+        }
+
+        function updateUndoRedoButtons() {
+            const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
+            
+            undoBtn.disabled = currentIndex <= 0;
+            redoBtn.disabled = currentIndex >= history.length - 1;
+        }
+
+        // Zoom functions
+        function zoomIn() {
+            if (currentZoom < maxZoom) {
+                currentZoom += zoomStep;
+                applyZoom();
+            }
+        }
+
+        function zoomOut() {
+            if (currentZoom > minZoom) {
+                currentZoom -= zoomStep;
+                applyZoom();
+            }
+        }
+
+        function resetZoom() {
+            currentZoom = 1.0;
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const seatingAreaContent = document.getElementById('seatingAreaContent');
+            const zoomLevelDisplay = document.getElementById('zoomLevel');
+            
+            seatingAreaContent.style.transform = `scale(${currentZoom})`;
+            zoomLevelDisplay.textContent = Math.round(currentZoom * 100) + '%';
+            
+            // Adjust text sizes based on zoom level
+            updateTextScaling();
+        }
+
+        function updateDisplaySettings() {
+            displaySettings.showFullName = document.getElementById('showFullName').checked;
+            displaySettings.showNickname = document.getElementById('showNickname').checked;
+            displaySettings.showFood = document.getElementById('showFood').checked;
+            displaySettings.showBaby = document.getElementById('showBaby').checked;
+            
+            console.log('Display settings updated:', displaySettings);
+            renderTables();
+        }
+
+        function updateTextScaling() {
+            const tables = document.querySelectorAll('.table');
+            const seats = document.querySelectorAll('.seat');
+            
+            tables.forEach(table => {
+                const tableName = table.querySelector('.table-name');
+                if (tableName) {
+                    // Table names: don't increase when zooming in, reduce slowly when zooming out
+                    const baseSize = 14;
+                    let scaledSize;
+                    if (currentZoom >= 1.0) {
+                        // When zoomed in or at normal size, keep original size
+                        scaledSize = baseSize;
+                    } else {
+                        // When zoomed out, reduce more slowly than guest text
+                        const reductionFactor = 0.5; // Table names reduce at half the rate
+                        scaledSize = Math.max(baseSize * (1 - (1 - currentZoom) * reductionFactor), 8);
+                    }
+                    tableName.style.fontSize = scaledSize + 'px';
+                }
+            });
+            
+            seats.forEach(seat => {
+                const fullName = seat.querySelector('.seat-fullname');
+                const nickname = seat.querySelector('.seat-nickname');
+                const food = seat.querySelector('.seat-food');
+                
+                if (fullName) {
+                    // Guest names: don't increase when zooming in, reduce normally when zooming out
+                    const baseSize = 9;
+                    let scaledSize;
+                    if (currentZoom >= 1.0) {
+                        // When zoomed in or at normal size, keep original size
+                        scaledSize = baseSize;
+                    } else {
+                        // When zoomed out, reduce normally
+                        scaledSize = Math.max(baseSize * currentZoom, 0);
+                    }
+                    fullName.style.fontSize = scaledSize + 'px';
+                    fullName.style.display = (scaledSize > 2 && displaySettings.showFullName) ? 'block' : 'none';
+                }
+                
+                if (nickname) {
+                    const baseSize = 9;
+                    let scaledSize;
+                    if (currentZoom >= 1.0) {
+                        scaledSize = baseSize;
+                    } else {
+                        scaledSize = Math.max(baseSize * currentZoom, 0);
+                    }
+                    nickname.style.fontSize = scaledSize + 'px';
+                    nickname.style.display = (scaledSize > 2 && displaySettings.showNickname) ? 'block' : 'none';
+                }
+                
+                if (food) {
+                    const baseSize = 8;
+                    let scaledSize;
+                    if (currentZoom >= 1.0) {
+                        scaledSize = baseSize;
+                    } else {
+                        scaledSize = Math.max(baseSize * currentZoom, 0);
+                    }
+                    food.style.fontSize = scaledSize + 'px';
+                    food.style.display = (scaledSize > 2 && displaySettings.showFood) ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Save/Load and PDF functions
+        function saveProject() {
+            const projectData = {
+                tables: tables,
+                guests: guests,
+                seatingAreaWidth: seatingAreaWidth,
+                seatingAreaHeight: seatingAreaHeight,
+                currentZoom: currentZoom,
+                displaySettings: displaySettings,
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(projectData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `seating-plan-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(link.href);
+        }
+
+        function loadProject(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const projectData = JSON.parse(e.target.result);
+                    
+                    // Validate the data structure
+                    if (projectData.tables && projectData.guests) {
+                        tables = projectData.tables;
+                        guests = projectData.guests;
+                        
+                        if (projectData.seatingAreaWidth && projectData.seatingAreaHeight) {
+                            seatingAreaWidth = projectData.seatingAreaWidth;
+                            seatingAreaHeight = projectData.seatingAreaHeight;
+                            document.getElementById('areaWidth').value = seatingAreaWidth;
+                            document.getElementById('areaHeight').value = seatingAreaHeight;
+                        }
+                        
+                        if (projectData.currentZoom) {
+                            currentZoom = projectData.currentZoom;
+                        }
+                        
+                        if (projectData.displaySettings) {
+                            displaySettings = projectData.displaySettings;
+                            // Update checkboxes to match loaded settings
+                            document.getElementById('showFullName').checked = displaySettings.showFullName;
+                            document.getElementById('showNickname').checked = displaySettings.showNickname;
+                            document.getElementById('showFood').checked = displaySettings.showFood;
+                            document.getElementById('showBaby').checked = displaySettings.showBaby;
+                        }
+                        
+                        renderTables();
+                        renderGuests();
+                        applySize();
+                        applyZoom();
+                        saveState();
+                        
+                        alert('Project loaded successfully!');
+                    } else {
+                        alert('Invalid project file format.');
+                    }
+                } catch (error) {
+                    alert('Error loading project: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        function generatePNG() {
+            // Create a canvas for the seating plan
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size to match seating area
+            canvas.width = seatingAreaWidth;
+            canvas.height = seatingAreaHeight;
+            
+            // Fill background
+            ctx.fillStyle = '#f9fafb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add title
+            ctx.fillStyle = '#1f2937';
+            ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Seating Plan', canvas.width / 2, 40);
+            
+            // Add timestamp
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('Generated on: ' + new Date().toLocaleString(), canvas.width / 2, 60);
+            
+            // Create a temporary container for rendering
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.top = '-9999px';
+            tempContainer.style.width = seatingAreaWidth + 'px';
+            tempContainer.style.height = seatingAreaHeight + 'px';
+            tempContainer.style.background = '#f9fafb';
+            tempContainer.style.overflow = 'hidden';
+            
+            // Clone the seating area content
+            const seatingContent = document.getElementById('seatingAreaContent').cloneNode(true);
+            seatingContent.style.transform = 'none';
+            seatingContent.style.position = 'relative';
+            seatingContent.style.left = '0';
+            seatingContent.style.top = '80px'; // Space for title and timestamp
+            
+            tempContainer.appendChild(seatingContent);
+            document.body.appendChild(tempContainer);
+            
+            // Use html2canvas to capture the content
+            html2canvas(tempContainer, {
+                width: seatingAreaWidth,
+                height: seatingAreaHeight,
+                backgroundColor: '#f9fafb',
+                scale: 2, // Higher resolution
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                // Create download link
+                const link = document.createElement('a');
+                link.download = `seating-plan-${new Date().toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                // Clean up
+                document.body.removeChild(tempContainer);
+            }).catch(error => {
+                console.error('Error generating PNG:', error);
+                alert('Error generating PNG. Please try again.');
+                document.body.removeChild(tempContainer);
+            });
+        }
+
+        // Initialize the app
+        renderGuests();
+        renderTables();
+        applySize(); // Set initial size
+        saveState(); // Save initial state
+        applyZoom(); // Apply initial zoom
+        
+        // Initialize display settings checkboxes
+        document.getElementById('showFullName').checked = displaySettings.showFullName;
+        document.getElementById('showNickname').checked = displaySettings.showNickname;
+        document.getElementById('showFood').checked = displaySettings.showFood;
+        document.getElementById('showBaby').checked = displaySettings.showBaby;
+    </script>
+</body>
+</html>
